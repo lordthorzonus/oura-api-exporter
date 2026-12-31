@@ -1,0 +1,6 @@
+# Only the sources the build needs. configuration.yaml and state/ hold secrets.
+*
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!src/
