@@ -1,0 +1,76 @@
+# Local development stack. Start with `docker compose -f dev/docker-compose.yml up -d`.
+#
+# VictoriaMetrics: http://localhost:8428 (vmui at /vmui)
+# Grafana:         http://localhost:3000 (anonymous admin, dev only)
+# Mosquitto:       mqtt://localhost:1883 (anonymous, dev only)
+# Home Assistant:  http://localhost:8123, only with `--profile homeassistant`
+# InfluxDB 2:      http://localhost:8086, only with `--profile influxdb`
+#                  (user dev / dev-password, org dev, bucket oura, token dev-token)
+
+services:
+  victoriametrics:
+    image: victoriametrics/victoria-metrics:latest
+    command:
+      - -storageDataPath=/storage
+      # Oura history goes back years; the default retention is one month.
+      - -retentionPeriod=10y
+      # Every poll re-sends its whole lookback window, so keep one sample per timestamp.
+      - -dedup.minScrapeInterval=1ms
+    ports:
+      - "8428:8428"
+    volumes:
+      - victoriametrics:/storage
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana:/var/lib/grafana
+    depends_on:
+      - victoriametrics
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto:/mosquitto/data
+
+  homeassistant:
+    profiles: [homeassistant]
+    image: ghcr.io/home-assistant/home-assistant:stable
+    ports:
+      - "8123:8123"
+    volumes:
+      - homeassistant:/config
+    depends_on:
+      - mosquitto
+
+  influxdb:
+    profiles: [influxdb]
+    image: influxdb:2
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: dev
+      DOCKER_INFLUXDB_INIT_PASSWORD: dev-password
+      DOCKER_INFLUXDB_INIT_ORG: dev
+      DOCKER_INFLUXDB_INIT_BUCKET: oura
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: dev-token
+    ports:
+      - "8086:8086"
+    volumes:
+      - influxdb:/var/lib/influxdb2
+
+volumes:
+  victoriametrics:
+  grafana:
+  mosquitto:
+  homeassistant:
+  influxdb:
