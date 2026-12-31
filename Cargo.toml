@@ -1,24 +1,61 @@
 [package]
 name = "ouraring-api-exporter"
-version = "0.1.0"
-edition = "2021"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.101"
+license-file = "LICENSE"
 
 [dependencies]
-serde = { version = "1.0.156", features = ["derive"] }
-serde_json = "1.0.94"
-serde_yaml = "0.9.19"
-reqwest = { version = "0.11.14", features = ["json"] }
-tokio = { version = "1.26.0", features = ["macros", "rt-multi-thread"] }
-chrono =  { version = "0.4.26", features = ["serde"] }
-thiserror = "1.0.24"
-futures = "0.3.17"
-influxdb2 = { git = "https://github.com/fredrik-jansson-se/influxdb2", branch = "main" }
-influxdb2-derive = { git = "https://github.com/fredrik-jansson-se/influxdb2", branch = "main" }
-influxdb2-structmap = { git = "https://github.com/fredrik-jansson-se/influxdb2", branch = "main" }
-itertools = "0.10.5"
-log = "0.4"
-env_logger = "0.11.3"
-exitcode = "1.1.2"
+anyhow = "1.0.105"
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys", "prebuilt-nasm"] }
+axum = "0.8.9"
+base64 = "0.23.1"
+bytes = "1.12.2"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "serde", "std"] }
+chrono-tz = { version = "0.10.4", features = ["serde"] }
+flate2 = "1.2.0"
+getrandom = "0.4.4"
+humantime-serde = "1.1.1"
+maud = "0.28.0"
+prometheus-client = "0.26"
+reqwest = { version = "0.13.6", features = ["form", "json", "query"] }
+rumqttc = "0.25.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_yaml_ng = "0.10.0"
+sha2 = "0.11.3"
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+url = { version = "2.5.9", features = ["serde"] }
+
+# A dev tool, kept with the other Oura helpers in dev/oura. Not part of the release build.
+[[example]]
+name = "probe"
+path = "dev/oura/probe.rs"
 
 [dev-dependencies]
-mockito = "1.4.0"
+proptest = "1.12.0"
+rumqttd = "0.20"
+wiremock = "0.6.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+# No unwrap, expect or casts outside tests; an exception says why with
+# `#[expect(lint, reason = "...")]`. clippy.toml exempts unit tests.
+unwrap_used = "warn"
+expect_used = "warn"
+as_conversions = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# A new enum variant fails to compile where it is matched.
+wildcard_enum_match_arm = "warn"
+# Debugging leftovers; logs go through tracing.
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+print_stderr = "warn"

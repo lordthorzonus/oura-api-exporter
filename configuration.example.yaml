@@ -1,0 +1,59 @@
+# Copy to configuration.yaml (git-ignored) and fill in the Oura application credentials.
+# Set CONFIGURATION_FILE_PATH to load it from somewhere else.
+
+persons:
+  - id: juuso # used in URLs, file names and metric labels: a-z, 0-9, - and _
+    name: Juuso
+    timezone: Europe/Helsinki # daily values are stamped at local midnight here
+
+oura:
+  client_id: your-oura-client-id
+  # Secrets can be inline, { env: NAME } or { file: /path }.
+  client_secret: your-oura-client-secret
+  # Must match a redirect URI of the Oura application exactly.
+  redirect_uri: http://localhost:8081/oauth/callback
+
+# OAuth token files, one per person. Keep on persistent storage.
+state_dir: state
+# Encrypts the token files. Generate with `openssl rand -base64 32` and keep it apart from
+# state_dir, such as in a Kubernetes Secret. A new key means connecting each account again.
+token_encryption_key: { env: OURA_EXPORTER_TOKEN_KEY }
+
+# No login: keep it on localhost, or reach it with kubectl port-forward.
+admin:
+  listen: 127.0.0.1:8081
+
+# /metrics and /healthz. Use 0.0.0.0:9464 in a container so the scraper and probes reach it.
+metrics:
+  listen: 127.0.0.1:9464
+
+poll_interval: 5m
+# How late data can arrive. Each poll fetches from this long before the end of the last
+# successful one, so downtime of up to 30 days is filled in by itself.
+lookback: 48h
+# The first poll, when state_dir has no earlier poll saved.
+startup_lookback: 7d
+
+# Leave out to only poll and log summaries.
+victoriametrics:
+  url: http://localhost:8428
+
+# InfluxDB 2 or 3, or 1.8 through its 2.x compatibility API. Works with or instead of
+# VictoriaMetrics.
+# influxdb:
+#   url: http://localhost:8086
+#   token: { env: INFLUXDB_TOKEN }
+#   org: homelab # InfluxDB 2 only
+#   bucket: oura # the database in InfluxDB 3; database/retention-policy in 1.8
+
+# Leave out to skip Home Assistant. Entities appear through MQTT discovery.
+mqtt:
+  url: mqtt://localhost:1883 # mqtts:// for TLS
+  # username: oura
+  # password: { env: MQTT_PASSWORD }
+  # ca_file: /etc/oura/mqtt-ca.pem # for a broker with a private CA
+  # discovery_prefix: homeassistant
+  # base_topic: oura
+
+# Logs every exported item. Filter with RUST_LOG=oura_export=info.
+debug_log: false

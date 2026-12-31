@@ -6,3 +6,10 @@
 **/*.rs.bk
 
 configuration.yaml
+
+# OAuth token files
+/state/
+
+# Dev Home Assistant login written by dev/homeassistant/setup.sh
+/dev/homeassistant/ha-login.txt
+/dev/homeassistant/ha-token.txt
