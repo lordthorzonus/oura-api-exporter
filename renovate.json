@@ -1,0 +1,11 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended", ":automergeAll", "group:allNonMajor", ":maintainLockFilesWeekly", "helpers:pinGitHubActionDigests"],
+    "packageRules": [
+        {
+            "description": "rust-toolchain.toml and the Dockerfile's build image must name the same Rust, so the image build does not download another toolchain.",
+            "matchDepNames": ["rust"],
+            "groupName": "Rust"
+        }
+    ]
+}

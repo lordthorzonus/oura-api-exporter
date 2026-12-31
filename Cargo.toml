@@ -21,10 +21,10 @@ prometheus-client = "0.26"
 reqwest = { version = "0.13.6", features = ["form", "json", "query"] }
 rumqttc = "0.25.1"
 serde = { version = "1.0.230", features = ["derive"] }
-serde_json = "1.0.157"
+serde_json = "1.0.158"
 serde_yaml_ng = "0.10.0"
 sha2 = "0.11.3"
-thiserror = "2.0.27"
+thiserror = "2.0.28"
 tokio = { version = "1.55.1", features = ["fs", "io-util", "macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
