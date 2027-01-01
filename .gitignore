@@ -13,3 +13,6 @@ configuration.yaml
 # Dev Home Assistant login written by dev/homeassistant/setup.sh
 /dev/homeassistant/ha-login.txt
 /dev/homeassistant/ha-token.txt
+
+# Failures become example tests instead (see AGENTS.md).
+proptest-regressions/

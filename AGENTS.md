@@ -8,14 +8,14 @@ Polls the Oura API v2 per person and exports to VictoriaMetrics or InfluxDB (lin
 cargo fmt && cargo clippy --all-targets -- -D warnings && cargo test
 ```
 
-Tests need no network and no Docker. CI (`.github/workflows/ci.yml`) runs the same commands with `--locked`; `image.yml` builds the Docker image for amd64 and arm64 and pushes it to ghcr.io from main and `v*` tags. Check a Dockerfile change with `docker build -t oura-api-exporter:dev .` and a throwaway configuration and state directory, never the real `state/`.
+Tests need no network and no Docker. CI (`.github/workflows/ci.yml`) runs the same commands with `--locked`, plus rustdoc with `-D warnings`; `image.yml` builds the Docker image for amd64 and arm64 and pushes it to ghcr.io from main and `v*` tags. Check a Dockerfile change with `docker build -t oura-api-exporter:dev .` and a throwaway configuration and state directory, never the real `state/`.
 
 ## Where tests go
 
 - Pure logic (conversion, rendering, discovery and state payloads): `#[cfg(test)]` module in the same file, asserting exact output (line protocol strings, JSON via `serde_json::json!`).
 - Anything that does I/O: `tests/integration/`, one module per area, one test binary. Build the exporter with `common::config(&oura, extra_yaml)` and `App::new`, the same wiring `main` uses, so tests cover it. `wiremock` stands in for Oura and VictoriaMetrics (`common::oura()` answers every endpoint with an empty page; mount data with `respond`), `rumqttd` runs an MQTT broker in-process (`mqtt::broker()`). Assert metrics with `common::sample`.
 - Requests that fail with 429 or 5xx are retried with 2, 4 and 8 second waits; failing mocks send `retry-after: 0` so tests stay fast. When two wiremock mocks match, the higher priority wins, then the one mounted first; to replace an answer, mount it with `.with_priority(1)`.
-- Properties with `proptest!` go in the same `#[cfg(test)]` module, with shared strategies in `src/strategies.rs`. `tests/integration/responses.rs` generates pages from the Oura spec and checks each document decodes and is kept or reported. A failure prints the smallest input; add it as an example test. Run `PROPTEST_CASES=10000 cargo test` after changing a property or a model type.
+- Properties with `proptest!` go in the same `#[cfg(test)]` module, with shared strategies in `src/strategies.rs`. `tests/integration/responses.rs` generates pages from the Oura spec and checks each document decodes and is kept or reported. A failure prints the smallest input; add it as an example test. Run `PROPTEST_CASES=10000 cargo test` after changing a property or a model type. rustfmt skips `proptest!` bodies; wrap them by hand.
 - Fixtures come from the Oura OpenAPI spec or made-up values, never from a real account.
 
 ## Checking against real services
